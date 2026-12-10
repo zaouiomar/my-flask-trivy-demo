@@ -1,0 +1,36 @@
+name: Trivy Security Scan
+
+# This tells GitHub to run this workflow every time you push code or open a pull request
+on: [push, pull_request]
+
+jobs:
+  security-scan:
+    # This tells GitHub to use a fresh, temporary Linux server
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Download your repository's code onto the temporary server
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2: Run the official Trivy action
+      - name: Run Trivy scanner (God Mode)
+        uses: aquasecurity/trivy-action@master
+        with:
+          # 'fs' means File System scan (it scans the code in the repo)
+          scan-type: 'fs'
+
+          # '.' means scan the entire root folder of the repository
+          scan-ref: '.'
+
+          # Output the results in a readable table format
+          format: 'table'
+
+          # THIS IS THE MAGIC: If Trivy finds issues, it returns an error code (1), which fails the pipeline (Red X)
+          exit-code: '1'
+
+          # Only fail the pipeline for MEDIUM, HIGH, and CRITICAL issues
+          severity: 'MEDIUM,HIGH,CRITICAL'
+
+          # Enable all three types of scanning: vulnerabilities, secrets, and misconfigurations
+          scanners: 'vuln,secret,misconfig'
